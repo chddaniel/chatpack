@@ -127,6 +127,21 @@ async function parseBody(response: Response): Promise<{ value: unknown; valid: b
   }
 }
 
+/**
+ * Origin that relative request URLs resolve against. Browsers have one; SSR,
+ * Node and React Native do not. React Native defines a global `window` without
+ * `location`, so checking `window` alone is not enough (docs/decisions/0029).
+ * Outside a browser a relative URL can never reach a server, which is why
+ * React Native apps pass an absolute `baseURL`.
+ */
+function fallbackOrigin(): string {
+  const origin =
+    typeof window === "undefined"
+      ? undefined
+      : (window as { location?: { origin?: unknown } }).location?.origin;
+  return typeof origin === "string" && origin !== "null" ? origin : "http://chatpack.invalid";
+}
+
 /** Create the configured JSON requester used by the client and plugins. */
 export function createRequester(options: {
   baseURL?: string;
@@ -149,10 +164,7 @@ export function createRequester(options: {
         new Headers(init.headers).forEach((value, key) => headers.set(key, value));
       }
 
-      const requestURL = new URL(
-        url,
-        typeof window === "undefined" ? "http://chatpack.invalid" : window.location.origin,
-      );
+      const requestURL = new URL(url, fallbackOrigin());
       for (const [key, value] of Object.entries(init.query ?? {})) {
         if (value !== undefined) requestURL.searchParams.set(key, String(value));
       }
