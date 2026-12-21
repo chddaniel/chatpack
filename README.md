@@ -14,6 +14,7 @@ and real-time delivery - without rebuilding it from scratch.
 [![X](https://img.shields.io/badge/X-@chatpackdev-000000?logo=x&logoColor=white)](https://x.com/chatpackdev)
 [![npm](https://img.shields.io/npm/v/@chatpack/core?logo=npm&color=CB3837&label=@chatpack/core)](https://www.npmjs.com/package/@chatpack/core)
 [![AllMCPs Verified](https://allmcps.com/api/badge/chatpack-mcp)](https://allmcps.com/mcp/chatpack-mcp?verify=487b08d3-e285-4de5-a2b7-fc05dc12c352)
+[![Glama MCP server](https://glama.ai/mcp/servers/chddaniel/chatpack/badges/score.svg)](https://glama.ai/mcp/servers/chddaniel/chatpack)
 
 **[Documentation → docs.chatpack.dev](https://docs.chatpack.dev)** -
 quickstart, concepts, real-time, storage adapters, framework guides, and the
@@ -197,6 +198,9 @@ MariaDB, PlanetScale, Aurora, serverless/HTTP drivers, or edge-runtime support.
 For MCP clients, [`@chatpack/mcp`](./packages/mcp) provides read-only tools for
 documentation search, framework guides, and React UI source. See its README for
 local setup and client configuration.
+Its [Glama listing](https://glama.ai/mcp/servers/chddaniel/chatpack) lets you
+browse the tools, check the quality score, and try the server in the MCP
+Inspector before installing it.
 
 ### 3. Mount the API (Next.js App Router)
 
