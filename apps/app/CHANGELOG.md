@@ -1,5 +1,18 @@
 # @chatpack/app
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [afb26c0]
+- Updated dependencies [37946db]
+  - @chatpack/client@0.10.0
+  - @chatpack/core@0.15.0
+  - @chatpack/adapter-drizzle@0.11.0
+  - @chatpack/ui@0.2.1
+  - @chatpack/file@0.1.9
+  - @chatpack/transport-redis@0.2.2
+
 ## 0.1.1
 
 ### Patch Changes

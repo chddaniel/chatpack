@@ -1,5 +1,17 @@
 # @chatpack/client
 
+## 0.10.0
+
+### Minor Changes
+
+- afb26c0: React Native and Expo support. The client no longer throws on React Native, where `window` exists but `window.location` does not: pass an absolute `baseURL` and requests work unchanged. New `@chatpack/client/react-native` entry with `reactNativeEventSource()`, which adapts `react-native-sse` (or any event-emitter EventSource) so mobile apps get the live stream with an `authorization` header instead of polling. Without it, the default `auto` mode polls. See the new React Native and Expo guide.
+- 37946db: Allow one thread reply to appear in the main conversation and add a permission-scoped message lookup. The Chatpack app now has a thread inbox, follow and unread state, reply links, and optional email and browser push alerts.
+
+### Patch Changes
+
+- Updated dependencies [37946db]
+  - @chatpack/core@0.15.0
+
 ## 0.9.0
 
 ### Minor Changes
