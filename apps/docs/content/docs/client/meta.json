@@ -1,5 +1,5 @@
 {
   "title": "Client",
   "icon": "Code",
-  "pages": ["overview", "react", "realtime", "plugins"]
+  "pages": ["overview", "react", "react-native", "realtime", "plugins"]
 }

@@ -180,6 +180,13 @@ describe("reactNativeEventSource", () => {
     expect(bob.realtime.getSnapshot().status).toBe("polling");
     expect(stream?.closed).toBe(true);
 
+    // What the guide's AppState listener does on returning to the foreground.
+    bob.realtime.connect();
+    const reopened = FakeReactNativeEventSource.instances[1];
+    expect(FakeReactNativeEventSource.instances).toHaveLength(2);
+    reopened?.open();
+    expect(bob.realtime.getSnapshot()).toEqual({ status: "open", error: null });
+
     bob.dispose();
     alice.dispose();
   });

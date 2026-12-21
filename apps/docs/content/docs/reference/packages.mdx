@@ -65,6 +65,11 @@ export const chatClient = createChatClient({
 const result = await chatClient.conversations.list();
 ```
 
+`@chatpack/client/react-native` exports `reactNativeEventSource()` and
+`adaptEmitterEventSource()`, which adapt `react-native-sse` (or any
+event-emitter EventSource) for `createChatClient({ eventSource })`. See
+[React Native and Expo](/docs/client/react-native).
+
 `@chatpack/client/react` adds `useConversations`, `useConversation`,
 `useMessages`, `useMessageSearch`, `useRealtimeStatus`, and first-party plugin hooks. It uses
 `useSyncExternalStore` and has no state-library dependency. Invite, join-request,

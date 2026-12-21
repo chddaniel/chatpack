@@ -246,6 +246,29 @@ interval notifies no subscribers and causes no re-renders.
 Typing, presence and receipts don't work while polling: they're ephemeral and
 never stored, so there is no endpoint to poll. `useTyping()` stays `null`.
 
+## React Native and Expo
+
+The client and its React hooks run on React Native unchanged. Pass an absolute
+`baseURL`, authenticate with a header, and inject an SSE implementation for the
+live stream (without one, the client polls):
+
+```ts
+import EventSource from "react-native-sse";
+import { createChatClient } from "@chatpack/client/react";
+import { reactNativeEventSource } from "@chatpack/client/react-native";
+
+const auth = () => ({ authorization: `Bearer ${token}` });
+export const chatClient = createChatClient({
+  baseURL: "https://api.example.com",
+  credentials: "omit",
+  headers: auth,
+  eventSource: reactNativeEventSource(EventSource, { headers: auth }),
+});
+```
+
+Full guide: [React Native and Expo](https://docs.chatpack.dev/docs/client/react-native)
+and [ADR 0029](../../docs/decisions/0029-react-native-client.md).
+
 ## Plugins
 
 First-party client counterparts are available from `@chatpack/client/plugins`:
