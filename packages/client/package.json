@@ -22,7 +22,9 @@
     "client",
     "realtime",
     "sse",
-    "react"
+    "react",
+    "react-native",
+    "expo"
   ],
   "sideEffects": false,
   "type": "module",
@@ -44,6 +46,11 @@
       "types": "./dist/plugins/index.d.ts",
       "import": "./dist/plugins/index.js",
       "require": "./dist/plugins/index.cjs"
+    },
+    "./react-native": {
+      "types": "./dist/react-native.d.ts",
+      "import": "./dist/react-native.js",
+      "require": "./dist/react-native.cjs"
     }
   },
   "files": [
@@ -59,7 +66,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "prepack": "node -e \"require('fs').copyFileSync('../../llms.txt','llms.txt')\""
+    "prepack": "node -e \"require('fs').copyFileSync('../../llms.txt','llms.txt')\"",
+    "prepublishOnly": "node ../../scripts/check-publish-manifest.mjs"
   },
   "dependencies": {
     "@chatpack/core": "workspace:^"

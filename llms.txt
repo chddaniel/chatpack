@@ -294,6 +294,28 @@ so a reaction event's payload can never clobber a body or `replyTo` the cache
 already holds. Reactions on a message outside the loaded page are dropped
 rather than spliced in.
 
+**React Native and Expo (client 0.10.0+).** Same `@chatpack/client` and
+`@chatpack/client/react` hooks; no separate package, and `@chatpack/ui` is
+web-only. Pass an absolute `baseURL` (there is no `window.location`), send auth
+as a header, and for the live stream inject `react-native-sse`:
+
+```ts
+import EventSource from "react-native-sse";
+import { createChatClient } from "@chatpack/client/react";
+import { reactNativeEventSource } from "@chatpack/client/react-native";
+
+const auth = () => ({ authorization: `Bearer ${token}` });
+export const chatClient = createChatClient({
+  baseURL: "https://api.example.com",
+  credentials: "omit",
+  headers: auth,
+  eventSource: reactNativeEventSource(EventSource, { headers: auth }),
+});
+```
+
+Without `eventSource` the client polls (`status: "polling"`). Call
+`chatClient.realtime.connect()` when `AppState` returns to `active`.
+
 **Polling fallback (client 0.4.0+).** Where SSE cannot work - serverless
 function timeouts, buffering proxies, React Native with no `EventSource` - the
 client keeps data live by refetching on an interval instead. On by default;

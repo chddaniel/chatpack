@@ -183,6 +183,12 @@ Docs are a first-class deliverable:
 We use [Changesets](https://github.com/changesets/changesets). Everything is
 `0.x` until the public API stabilizes.
 
+Publish from the repo root with `pnpm release` (build, then `changeset publish`).
+Never run `npm publish` inside a package folder: npm ships `workspace:^`
+dependency ranges verbatim and the package cannot be installed. Every package
+with workspace dependencies has a `prepublishOnly` guard
+(`scripts/check-publish-manifest.mjs`) that refuses a publish not run by pnpm.
+
 ## Code of conduct
 
 Be kind. See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRequester } from "../src/request";
 
 describe("client requests", () => {
@@ -66,5 +66,50 @@ describe("client requests", () => {
     });
     const failed = await network.request("/conversations");
     expect(failed.error?.code).toBe("NETWORK_ERROR");
+  });
+
+  describe("in React Native, which has a global window but no window.location", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("sends requests to an absolute baseURL instead of throwing", async () => {
+      vi.stubGlobal("window", {});
+      const fetchImpl = vi.fn(
+        async () => new Response(JSON.stringify({ conversations: [] }), { status: 200 }),
+      );
+      const requester = createRequester({
+        baseURL: "http://192.168.1.20:3000",
+        basePath: "/api/chat",
+        credentials: "omit",
+        headers: { authorization: "Bearer alice" },
+        fetch: fetchImpl,
+      });
+
+      const result = await requester.request("/conversations", { query: { limit: 20 } });
+
+      expect(result.error).toBeNull();
+      expect(fetchImpl).toHaveBeenCalledWith(
+        "http://192.168.1.20:3000/api/chat/conversations?limit=20",
+        expect.objectContaining({ credentials: "omit" }),
+      );
+    });
+
+    it("falls back to the placeholder origin for relative URLs", async () => {
+      vi.stubGlobal("window", { location: { origin: "null" } });
+      const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
+      const requester = createRequester({
+        basePath: "/api/chat",
+        credentials: "same-origin",
+        fetch: fetchImpl,
+      });
+
+      await requester.request("/conversations");
+
+      expect(fetchImpl).toHaveBeenCalledWith(
+        "http://chatpack.invalid/api/chat/conversations",
+        expect.any(Object),
+      );
+    });
   });
 });

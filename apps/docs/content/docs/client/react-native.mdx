@@ -1,0 +1,165 @@
+---
+title: React Native and Expo
+description: Use @chatpack/client and its React hooks in an Expo or React Native app.
+---
+
+<Callout>
+  Client 0.10.0+. Tested with Expo SDK 58 (React Native 0.88, Hermes) on the iOS simulator.
+</Callout>
+
+A mobile app uses the same `@chatpack/client` as the web, including the
+`@chatpack/client/react` hooks. There is no separate Expo package. Your
+Chatpack server runs wherever your backend already runs (Next.js, Hono,
+Express, Workers); the app talks to it over HTTPS.
+
+`@chatpack/ui` is web-only (DOM and CSS). On mobile, build native screens with
+the hooks below.
+
+## Install
+
+```sh
+npx expo install @chatpack/client react-native-sse
+```
+
+`react-native-sse` is optional. Without it the client polls; with it you get the
+live stream, which is what carries typing indicators, presence and receipts.
+
+## Create the client
+
+```ts title="lib/chat.ts"
+import EventSource from "react-native-sse";
+import { createChatClient } from "@chatpack/client/react";
+import { typingClient } from "@chatpack/client/plugins";
+import { reactNativeEventSource } from "@chatpack/client/react-native";
+
+// Set after sign-in, from your auth provider. Keep it in memory here.
+let token = "";
+export function setChatToken(next: string) {
+  token = next;
+}
+const auth = () => ({ authorization: `Bearer ${token}` });
+
+export const chatClient = createChatClient({
+  baseURL: process.env.EXPO_PUBLIC_CHAT_URL, // e.g. https://api.example.com
+  credentials: "omit",
+  headers: auth,
+  eventSource: reactNativeEventSource(EventSource, { headers: auth }),
+  plugins: [typingClient()],
+});
+```
+
+Three things differ from the web:
+
+- **`baseURL` must be absolute.** A browser resolves `/api/chat` against the
+  page; a native app has no page. In development, the iOS simulator reaches
+  your machine at `http://127.0.0.1:3000`, the Android emulator at
+  `http://10.0.2.2:3000`, and a physical device at your machine's LAN address.
+  Ship `https` in production.
+- **Authenticate with a header, not a cookie.** `headers` accepts a function
+  (it may be async), called on every request. The `reactNativeEventSource`
+  headers function must be synchronous, which is why the token lives in a
+  variable rather than being read from secure storage on each call.
+- **The stream needs an adapter.** React Native has no `EventSource`.
+  `reactNativeEventSource` adapts `react-native-sse` (or any EventSource with
+  the same event-emitter shape) to what the client expects, and sends your
+  headers when the stream opens.
+
+On the server, read the same header in the auth hook:
+
+```ts
+export const chat = chatpack({
+  storage,
+  auth: async (request) => {
+    const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
+    const session = token ? await verifyMobileSession(token) : null;
+    return session ? { id: session.userId } : null;
+  },
+});
+```
+
+## Render with hooks
+
+```tsx
+import { FlatList, Text } from "react-native";
+import { chatClient } from "./lib/chat";
+
+export function Inbox() {
+  const conversations = chatClient.useConversations();
+  if (conversations.isPending) return <Text>Loading…</Text>;
+  return (
+    <FlatList
+      data={conversations.data?.conversations ?? []}
+      keyExtractor={(conversation) => conversation.id}
+      renderItem={({ item }) => (
+        <Text>
+          {item.name ?? item.participants.map((p) => p.userId).join(", ")}
+          {item.unreadCount > 0 ? `  (${item.unreadCount})` : ""}
+        </Text>
+      )}
+    />
+  );
+}
+
+export function Thread({ conversationId }: { conversationId: string }) {
+  const messages = chatClient.useMessages({ conversationId, limit: 50 });
+  const typing = chatClient.useTyping({ conversationId });
+  return (
+    <>
+      {/* Pages arrive newest first, so an inverted list puts the newest at the bottom. */}
+      <FlatList
+        inverted
+        data={messages.data?.messages ?? []}
+        keyExtractor={(message) => message.id}
+        renderItem={({ item }) => <Text>{item.body}</Text>}
+        onEndReached={() => {
+          if (messages.data?.nextCursor) void messages.loadMore();
+        }}
+      />
+      {typing ? <Text>{typing.senderId} is typing…</Text> : null}
+    </>
+  );
+}
+```
+
+Paging, sending, reactions, read state and the rest are the same calls as on
+the web: see [React integration](/docs/client/react) and
+[the client overview](/docs/client/overview).
+
+## Live updates
+
+| Setup                                 | `useRealtimeStatus().status` | What stays live                                                                 |
+| ------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| `eventSource: reactNativeEventSource` | `open`                       | Everything: messages, the conversation list, typing, presence, receipts         |
+| No `eventSource`                      | `polling`                    | Messages and the conversation list, refetched every `intervalMs` (default 5000) |
+
+If the stream fails (network change, server restart), the client switches to
+polling and opens a fresh stream the next time it connects. Reconnect when the
+app comes back to the foreground:
+
+```ts
+import { AppState } from "react-native";
+import { chatClient } from "./lib/chat";
+
+AppState.addEventListener("change", (state) => {
+  if (state !== "active") return;
+  chatClient.realtime.connect();
+  void chatClient.realtime.pollNow(); // catch up on anything missed while away
+});
+```
+
+After a token refresh, reopen the stream so it carries the new header:
+`chatClient.realtime.disconnect(); chatClient.realtime.connect();`.
+
+## Bare React Native
+
+The same setup works in a bare React Native app. The client builds request
+URLs with the WHATWG `URL` and `URLSearchParams` globals, which Expo provides.
+If your React Native version's built-in `URLSearchParams` is incomplete, add
+`react-native-url-polyfill` and import `react-native-url-polyfill/auto` once at
+startup.
+
+## Push notifications
+
+Chatpack does not store device tokens. Send pushes from the server's
+`afterMessageMutation` hook to whatever your app registered with
+`expo-notifications`: see [message hooks](/docs/concepts/message-hooks).

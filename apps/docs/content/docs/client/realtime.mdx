@@ -110,7 +110,8 @@ when a connection fails.
 Some platforms cannot hold a long-lived connection: serverless functions time
 out mid-response, corporate proxies buffer `text/event-stream`, and React Native
 has no `EventSource` at all. Before 0.4.0 the client reported `closed` and simply
-stopped updating. Now it refetches on an interval instead.
+stopped updating. Now it refetches on an interval instead. (On React Native you
+can also keep the stream: see [React Native and Expo](/docs/client/react-native).)
 
 ```ts
 const chatClient = createChatClient({
