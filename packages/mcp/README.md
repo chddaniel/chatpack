@@ -1,5 +1,7 @@
 # @chatpack/mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chddaniel-chatpack-06dd9a45/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chddaniel-chatpack-06dd9a45)
+
 A read-only MCP server for coding agents integrating Chatpack. It includes the
 repository's documentation, authoritative `llms.txt` reference, framework guides,
 and React UI source. It runs locally over stdio and needs Node.js 20 or later.
